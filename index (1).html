@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiwi Clicker - Build Your Empire!</title>
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .empire-name-container {
+            margin: 15px 0;
+        }
+
+        .empire-name-input {
+            padding: 10px 20px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            margin-right: 10px;
+            min-width: 250px;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .strike-counter {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .strike-counter.danger {
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* ===== MAIN GAME AREA ===== */
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .clicker-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kiwi-button {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            border: 8px solid #fff;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+            margin: 20px auto;
+            position: relative;
+            user-select: none;
+        }
+
+        .kiwi-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .kiwi-button:active {
+            transform: scale(0.95);
+        }
+
+        .kiwi-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .click-value {
+            font-size: 1.5em;
+            color: #56ab2f;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* ===== UPGRADES SECTION ===== */
+        .upgrades-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .upgrades-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 0;
+            z-index: 10;
+        }
+
+        .upgrade-item {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .upgrade-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-desc {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-stats {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .upgrade-cost {
+            font-weight: bold;
+            color: #f5576c;
+            margin-right: 10px;
+        }
+
+        .upgrade-level {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        /* ===== MODALS ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .modal-header.ban {
+            color: #f5576c;
+        }
+
+        .modal-header.success {
+            color: #00f2fe;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            text-align: center;
+        }
+
+        .appeal-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        .appeal-analysis {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* ===== PARTICLES ===== */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #56ab2f;
+            animation: particleFloat 1s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* ===== CONFETTI ===== */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confettiFall 3s ease-out forwards;
+            z-index: 1001;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== BAN OVERLAY ===== */
+        .ban-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.9);
+            z-index: 999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .ban-overlay.active {
+            display: flex;
+        }
+
+        .ban-message {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+        }
+
+        .ban-message h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .ban-timer {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        .upgrades-section::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .upgrades-section::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .upgrades-section::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        /* ===== APPEAL HISTORY ===== */
+        .appeal-history {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .appeal-entry {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .appeal-entry.accepted {
+            border-left: 4px solid #00f2fe;
+        }
+
+        .appeal-entry.rejected {
+            border-left: 4px solid #f5576c;
+        }
+
+        .prestige-section {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .prestige-section h3 {
+            margin-bottom: 15px;
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <!-- Ban Overlay -->
+    <div class="ban-overlay" id="banOverlay">
+        <div class="ban-message">
+            <h2>🚫 BANNED</h2>
+            <div id="banReason"></div>
+            <div class="ban-timer" id="banTimer"></div>
+            <div id="banDetails"></div>
+            <button class="btn btn-primary" onclick="Game.showAppealModal()" style="margin-top: 20px;">Submit Appeal</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🥝 Kiwi Clicker Empire 🥝</h1>
+
+            <div class="empire-name-container">
+                <input type="text" id="empireNameInput" class="empire-name-input" placeholder="Name your empire...">
+                <button class="btn btn-primary" onclick="Game.setEmpireName()">Set Name</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Empire Name</div>
+                    <div class="stat-value" id="empireName">Unnamed Empire</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">🥝 Kiwi Coins</div>
+                    <div class="stat-value" id="coins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Per Click</div>
+                    <div class="stat-value" id="perClick">1</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Per Second</div>
+                    <div class="stat-value" id="perSecond">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Clicks</div>
+                    <div class="stat-value" id="totalClicks">0</div>
+                </div>
+            </div>
+
+            <div class="strike-counter" id="strikeCounter">
+                ⚠️ Strikes: <span id="strikeCount">0</span> / 5
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="btn btn-danger" onclick="Game.resetGame()">Reset Game</button>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-area">
+            <!-- Clicker Section -->
+            <div class="clicker-section">
+                <h2>Click the Kiwi!</h2>
+                <div class="kiwi-button" id="kiwiButton" onclick="Game.click()">
+                    🥝
+                </div>
+                <div class="click-value">+<span id="clickValue">1</span> per click</div>
+                <div style="margin-top: 20px; font-size: 0.9em; color: #666;">
+                    <div>Click Rate: <span id="clickRate">0</span> clicks/sec</div>
+                    <div id="autoclickWarning" style="color: #f5576c; font-weight: bold; margin-top: 5px;"></div>
+                </div>
+            </div>
+
+            <!-- Upgrades Section -->
+            <div class="upgrades-section">
+                <h2>🛒 Upgrades Shop</h2>
+                <div id="upgradesList"></div>
+            </div>
+        </div>
+
+        <!-- Prestige Section -->
+        <div class="prestige-section">
+            <h3>✨ Prestige System</h3>
+            <p>Reset your progress for permanent multipliers!</p>
+            <p>Prestige Points: <strong id="prestigePoints">0</strong></p>
+            <p>Prestige Multiplier: <strong id="prestigeMultiplier">1.0x</strong></p>
+            <button class="btn btn-primary" onclick="Game.prestige()" style="margin-top: 10px;">
+                Prestige (Requires 1,000,000 coins)
+            </button>
+        </div>
+    </div>
+
+    <!-- Appeal Modal -->
+    <div class="modal" id="appealModal">
+        <div class="modal-content">
+            <div class="modal-header">📝 Submit Appeal</div>
+            <div class="modal-body">
+                <p>You have been banned. Submit a sincere appeal to our moderation team.</p>
+                <p><strong>Appeals Remaining: <span id="appealsRemaining">5</span></strong></p>
+                <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                    <em>Write a detailed and sincere appeal. Our AI system analyzes your message for authenticity, remorse, and understanding of the violation.</em>
+                </p>
+                <textarea id="appealText" class="appeal-textarea" placeholder="Explain what happened and why you believe your ban should be lifted..."></textarea>
+                
+                <div class="appeal-history" id="appealHistory"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="Game.submitAppeal()">Submit Appeal</button>
+                <button class="btn btn-danger" onclick="Game.closeAppealModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-header" id="resultHeader"></div>
+            <div class="modal-body" id="resultBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="Game.closeResultModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * ========================================
+         * KIWI CLICKER - PRODUCTION GAME
+         * ========================================
+         * 
+         * MODERATION SYSTEM:
+         * - 5-strike system: Strikes 1-4 = 1 minute temp ban, Strike 5 = permanent ban
+         * - Autoclicker detection: Any click interval < 50ms adds a strike
+         * - Profanity filter: Checks for forbidden words in empire names (substring matching)
+         * - Appeal system: AI analyzes sincerity, apology count, and message length
+         * 
+         * CONSOLE COMMANDS:
+         * - Game.Account.Status = "Unban" - Removes all bans and resets strikes
+         * - Game.Account.Status = "Ban" - Applies permanent ban
+         * - Game.Account.Status - Returns current ban status
+         */
+
+        const Game = {
+            // Game State
+            coins: 0,
+            clickPower: 1,
+            passiveIncome: 0,
+            totalClicks: 0,
+            empireName: "Unnamed Empire",
+            strikes: 0,
+            banExpiry: null,
+            permanentBan: false,
+            appealAttempts: 0,
+            maxAppealAttempts: 5,
+            appeals: [],
+            clickTimestamps: [],
+            lastSave: Date.now(),
+            prestigePoints: 0,
+            prestigeMultiplier: 1,
+            
+            // Forbidden words list (case-insensitive, substring matching)
+            FORBIDDEN_WORDS: ['fuck', 'cum', 'bitch', 'ass', 'penis', 'pussy', 'shit', 'damn', 'crap', 'dick', 'cock', 'bastard', 'slut', 'whore', 'fag', 'nigger', 'nigga', 'retard'],
+            
+            // Upgrades data
+            upgrades: [],
+
+            // Initialize game
+            init() {
+                this.loadGame();
+                this.createUpgrades();
+                this.renderUpgrades();
+                this.updateUI();
+                this.checkBanStatus();
+                
+                // Start passive income loop
+                setInterval(() => this.passiveIncomeLoop(), 1000);
+                
+                // Auto-save every 5 seconds
+                setInterval(() => this.saveGame(), 5000);
+                
+                // Save on page unload
+                window.addEventListener('beforeunload', () => this.saveGame());
+                
+                // Calculate click rate
+                setInterval(() => this.calculateClickRate(), 1000);
+
+                // Expose to window for console commands
+                window.Game = this;
+            },
+
+            // Create 50 upgrades
+            createUpgrades() {
+                this.upgrades = [
+                    // Click Power Upgrades (1-15)
+                    { id: 1, name: "Better Kiwi", desc: "Juicier kiwis = more coins", baseCost: 10, cost: 10, effect: { type: 'click', value: 1 }, level: 0, costMultiplier: 1.15 },
+                    { id: 2, name: "Golden Kiwi", desc: "Shiny golden kiwis", baseCost: 50, cost: 50, effect: { type: 'click', value: 2 }, level: 0, costMultiplier: 1.15 },
+                    { id: 3, name: "Kiwi Farm", desc: "Your own kiwi plantation", baseCost: 200, cost: 200, effect: { type: 'click', value: 5 }, level: 0, costMultiplier: 1.15 },
+                    { id: 4, name: "Kiwi Factory", desc: "Industrial kiwi production", baseCost: 1000, cost: 1000, effect: { type: 'click', value: 10 }, level: 0, costMultiplier: 1.15 },
+                    { id: 5, name: "Kiwi Empire", desc: "Rule the kiwi world", baseCost: 5000, cost: 5000, effect: { type: 'click', value: 25 }, level: 0, costMultiplier: 1.15 },
+                    { id: 6, name: "Kiwi Wizard", desc: "Magic kiwi powers", baseCost: 15000, cost: 15000, effect: { type: 'click', value: 50 }, level: 0, costMultiplier: 1.15 },
+                    { id: 7, name: "Kiwi Dragon", desc: "Legendary kiwi beast", baseCost: 50000, cost: 50000, effect: { type: 'click', value: 100 }, level: 0, costMultiplier: 1.15 },
+                    { id: 8, name: "Kiwi God", desc: "Divine kiwi powers", baseCost: 150000, cost: 150000, effect: { type: 'click', value: 250 }, level: 0, costMultiplier: 1.15 },
+                    { id: 9, name: "Cosmic Kiwi", desc: "Kiwis from outer space", baseCost: 500000, cost: 500000, effect: { type: 'click', value: 500 }, level: 0, costMultiplier: 1.15 },
+                    { id: 10, name: "Quantum Kiwi", desc: "Kiwis in superposition", baseCost: 1500000, cost: 1500000, effect: { type: 'click', value: 1000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 11, name: "Dimensional Kiwi", desc: "Kiwis from other dimensions", baseCost: 5000000, cost: 5000000, effect: { type: 'click', value: 2500 }, level: 0, costMultiplier: 1.15 },
+                    { id: 12, name: "Eternal Kiwi", desc: "Timeless kiwi essence", baseCost: 15000000, cost: 15000000, effect: { type: 'click', value: 5000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 13, name: "Infinite Kiwi", desc: "Boundless kiwi power", baseCost: 50000000, cost: 50000000, effect: { type: 'click', value: 10000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 14, name: "Omnipotent Kiwi", desc: "All-powerful kiwi", baseCost: 150000000, cost: 150000000, effect: { type: 'click', value: 25000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 15, name: "Transcendent Kiwi", desc: "Beyond comprehension", baseCost: 500000000, cost: 500000000, effect: { type: 'click', value: 50000 }, level: 0, costMultiplier: 1.15 },
+                    
+                    // Passive Income Upgrades (16-30)
+                    { id: 16, name: "Kiwi Worker", desc: "+1 coin/sec", baseCost: 100, cost: 100, effect: { type: 'passive', value: 1 }, level: 0, costMultiplier: 1.15 },
+                    { id: 17, name: "Kiwi Manager", desc: "+5 coins/sec", baseCost: 500, cost: 500, effect: { type: 'passive', value: 5 }, level: 0, costMultiplier: 1.15 },
+                    { id: 18, name: "Kiwi CEO", desc: "+15 coins/sec", baseCost: 2500, cost: 2500, effect: { type: 'passive', value: 15 }, level: 0, costMultiplier: 1.15 },
+                    { id: 19, name: "Kiwi Corporation", desc: "+50 coins/sec", baseCost: 10000, cost: 10000, effect: { type: 'passive', value: 50 }, level: 0, costMultiplier: 1.15 },
+                    { id: 20, name: "Kiwi Conglomerate", desc: "+150 coins/sec", baseCost: 50000, cost: 50000, effect: { type: 'passive', value: 150 }, level: 0, costMultiplier: 1.15 },
+                    { id: 21, name: "Kiwi Monopoly", desc: "+500 coins/sec", baseCost: 200000, cost: 200000, effect: { type: 'passive', value: 500 }, level: 0, costMultiplier: 1.15 },
+                    { id: 22, name: "Kiwi Cartel", desc: "+1500 coins/sec", baseCost: 1000000, cost: 1000000, effect: { type: 'passive', value: 1500 }, level: 0, costMultiplier: 1.15 },
+                    { id: 23, name: "Kiwi Syndicate", desc: "+5000 coins/sec", baseCost: 5000000, cost: 5000000, effect: { type: 'passive', value: 5000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 24, name: "Kiwi Illuminati", desc: "+15000 coins/sec", baseCost: 25000000, cost: 25000000, effect: { type: 'passive', value: 15000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 25, name: "Kiwi Matrix", desc: "+50000 coins/sec", baseCost: 100000000, cost: 100000000, effect: { type: 'passive', value: 50000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 26, name: "Kiwi Simulation", desc: "+150000 coins/sec", baseCost: 500000000, cost: 500000000, effect: { type: 'passive', value: 150000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 27, name: "Kiwi Universe", desc: "+500000 coins/sec", baseCost: 2000000000, cost: 2000000000, effect: { type: 'passive', value: 500000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 28, name: "Kiwi Multiverse", desc: "+1500000 coins/sec", baseCost: 10000000000, cost: 10000000000, effect: { type: 'passive', value: 1500000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 29, name: "Kiwi Omniverse", desc: "+5000000 coins/sec", baseCost: 50000000000, cost: 50000000000, effect: { type: 'passive', value: 5000000 }, level: 0, costMultiplier: 1.15 },
+                    { id: 30, name: "Kiwi Infinity", desc: "+15000000 coins/sec", baseCost: 250000000000, cost: 250000000000, effect: { type: 'passive', value: 15000000 }, level: 0, costMultiplier: 1.15 },
+                    
+                    // Multiplier Upgrades (31-40)
+                    { id: 31, name: "Click Multiplier x2", desc: "Double click power", baseCost: 5000, cost: 5000, effect: { type: 'multiplier', value: 2 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 32, name: "Click Multiplier x3", desc: "Triple click power", baseCost: 50000, cost: 50000, effect: { type: 'multiplier', value: 3 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 33, name: "Click Multiplier x5", desc: "5x click power", baseCost: 500000, cost: 500000, effect: { type: 'multiplier', value: 5 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 34, name: "Click Multiplier x10", desc: "10x click power", baseCost: 5000000, cost: 5000000, effect: { type: 'multiplier', value: 10 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 35, name: "Passive Multiplier x2", desc: "Double passive income", baseCost: 10000, cost: 10000, effect: { type: 'passiveMultiplier', value: 2 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 36, name: "Passive Multiplier x3", desc: "Triple passive income", baseCost: 100000, cost: 100000, effect: { type: 'passiveMultiplier', value: 3 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 37, name: "Passive Multiplier x5", desc: "5x passive income", baseCost: 1000000, cost: 1000000, effect: { type: 'passiveMultiplier', value: 5 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 38, name: "Passive Multiplier x10", desc: "10x passive income", baseCost: 10000000, cost: 10000000, effect: { type: 'passiveMultiplier', value: 10 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 39, name: "Global Multiplier x2", desc: "Double everything", baseCost: 1000000, cost: 1000000, effect: { type: 'globalMultiplier', value: 2 }, level: 0, costMultiplier: 3.0, maxLevel: 1 },
+                    { id: 40, name: "Global Multiplier x5", desc: "5x everything", baseCost: 50000000, cost: 50000000, effect: { type: 'globalMultiplier', value: 5 }, level: 0, costMultiplier: 3.0, maxLevel: 1 },
+                    
+                    // Special Upgrades (41-50)
+                    { id: 41, name: "Critical Click 5%", desc: "5% chance for 10x click", baseCost: 25000, cost: 25000, effect: { type: 'critical', value: 0.05 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 42, name: "Critical Click 10%", desc: "10% chance for 10x click", baseCost: 250000, cost: 250000, effect: { type: 'critical', value: 0.10 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 43, name: "Critical Click 25%", desc: "25% chance for 10x click", baseCost: 2500000, cost: 2500000, effect: { type: 'critical', value: 0.25 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 44, name: "Offline Earnings 50%", desc: "Earn 50% while offline", baseCost: 100000, cost: 100000, effect: { type: 'offline', value: 0.5 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 45, name: "Offline Earnings 100%", desc: "Full earnings while offline", baseCost: 1000000, cost: 1000000, effect: { type: 'offline', value: 1.0 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 46, name: "Lucky Kiwi", desc: "Random coin bursts", baseCost: 50000, cost: 50000, effect: { type: 'lucky', value: 1 }, level: 0, costMultiplier: 1.5 },
+                    { id: 47, name: "Time Warp", desc: "Speed up passive income", baseCost: 500000, cost: 500000, effect: { type: 'timeWarp', value: 1.5 }, level: 0, costMultiplier: 2.0, maxLevel: 1 },
+                    { id: 48, name: "Kiwi Magnet", desc: "Attract more coins", baseCost: 150000, cost: 150000, effect: { type: 'magnet', value: 1.2 }, level: 0, costMultiplier: 1.8 },
+                    { id: 49, name: "Prestige Boost", desc: "Better prestige rewards", baseCost: 10000000, cost: 10000000, effect: { type: 'prestigeBoost', value: 1.5 }, level: 0, costMultiplier: 2.5 },
+                    { id: 50, name: "Ultimate Kiwi", desc: "The final upgrade", baseCost: 1000000000, cost: 1000000000, effect: { type: 'ultimate', value: 100 }, level: 0, costMultiplier: 5.0, maxLevel: 1 }
+                ];
+            },
+
+            // Handle kiwi click
+            click() {
+                if (this.isBanned()) return;
+                
+                const timestamp = Date.now();
+                this.clickTimestamps.push(timestamp);
+                
+                // Keep only last 100 clicks for analysis
+                if (this.clickTimestamps.length > 100) {
+                    this.clickTimestamps.shift();
+                }
+                
+                // Check for autoclicker (any interval < 50ms)
+                if (this.clickTimestamps.length >= 2) {
+                    const lastTwo = this.clickTimestamps.slice(-2);
+                    const interval = lastTwo[1] - lastTwo[0];
+                    
+                    if (interval < 50) {
+                        this.detectAutoclick();
+                        return;
+                    }
+                }
+                
+                // Calculate click value with critical chance
+                let clickValue = this.clickPower * this.prestigeMultiplier;
+                const criticalChance = this.getCriticalChance();
+                
+                if (Math.random() < criticalChance) {
+                    clickValue *= 10;
+                    this.showParticle('💥 CRIT!', true);
+                }
+                
+                this.coins += clickValue;
+                this.totalClicks++;
+                
+                // Visual feedback
+                this.showParticle(`+${this.formatNumber(clickValue)}`);
+                this.animateKiwi();
+                this.playSound('click');
+                
+                this.updateUI();
+            },
+
+            // Detect autoclicker
+            detectAutoclick() {
+                this.strikes++;
+                this.saveGame();
+                
+                const warning = document.getElementById('autoclickWarning');
+                warning.textContent = '⚠️ AUTOCLICKER DETECTED! Strike added.';
+                setTimeout(() => warning.textContent = '', 3000);
+                
+                this.playSound('error');
+                this.applyBan();
+            },
+
+            // Calculate click rate
+            calculateClickRate() {
+                const now = Date.now();
+                const recentClicks = this.clickTimestamps.filter(t => now - t < 1000);
+                const rate = recentClicks.length;
+                
+                document.getElementById('clickRate').textContent = rate;
+                
+                // Check for sustained high click rate (bot detection)
+                if (rate > 20) {
+                    const warning = document.getElementById('autoclickWarning');
+                    warning.textContent = '⚠️ Suspicious click rate detected!';
+                }
+            },
+
+            // Get critical chance from upgrades
+            getCriticalChance() {
+                let chance = 0;
+                this.upgrades.forEach(u => {
+                    if (u.effect.type === 'critical' && u.level > 0) {
+                        chance += u.effect.value;
+                    }
+                });
+                return Math.min(chance, 0.5); // Cap at 50%
+            },
+
+            // Passive income loop
+            passiveIncomeLoop() {
+                if (this.isBanned()) return;
+                
+                const income = this.passiveIncome * this.prestigeMultiplier;
+                this.coins += income;
+                this.updateUI();
+                
+                // Lucky kiwi random bursts
+                this.upgrades.forEach(u => {
+                    if (u.effect.type === 'lucky' && u.level > 0 && Math.random() < 0.01) {
+                        const bonus = this.passiveIncome * 10;
+                        this.coins += bonus;
+                        this.showParticle(`🍀 +${this.formatNumber(bonus)}`);
+                    }
+                });
+            },
+
+            // Buy upgrade
+            buyUpgrade(id) {
+                if (this.isBanned()) return;
+                
+                const upgrade = this.upgrades.find(u => u.id === id);
+                if (!upgrade) return;
+                
+                // Check max level
+                if (upgrade.maxLevel && upgrade.level >= upgrade.maxLevel) {
+                    return;
+                }
+                
+                if (this.coins >= upgrade.cost) {
+                    this.coins -= upgrade.cost;
+                    upgrade.level++;
+                    
+                    // Apply upgrade effect
+                    this.applyUpgradeEffect(upgrade);
+                    
+                    // Update cost for next level
+                    upgrade.cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.level));
+                    
+                    // Visual feedback
+                    this.playSound('purchase');
+                    this.showPurchaseAnimation(upgrade.name);
+                    
+                    this.renderUpgrades();
+                    this.updateUI();
+                    this.saveGame();
+                }
+            },
+
+            // Apply upgrade effect
+            applyUpgradeEffect(upgrade) {
+                switch(upgrade.effect.type) {
+                    case 'click':
+                        this.clickPower += upgrade.effect.value;
+                        break;
+                    case 'passive':
+                        this.passiveIncome += upgrade.effect.value;
+                        break;
+                    case 'multiplier':
+                        this.clickPower *= upgrade.effect.value;
+                        break;
+                    case 'passiveMultiplier':
+                        this.passiveIncome *= upgrade.effect.value;
+                        break;
+                    case 'globalMultiplier':
+                        this.clickPower *= upgrade.effect.value;
+                        this.passiveIncome *= upgrade.effect.value;
+                        break;
+                    case 'ultimate':
+                        this.clickPower *= upgrade.effect.value;
+                        this.passiveIncome *= upgrade.effect.value;
+                        break;
+                }
+            },
+
+            // Set empire name with improved moderation
+            setEmpireName() {
+                if (this.isBanned()) return;
+                
+                const input = document.getElementById('empireNameInput');
+                const name = input.value.trim();
+                
+                if (!name) return;
+                
+                // Check for forbidden words (case-insensitive substring matching)
+                const lowerName = name.toLowerCase();
+                const foundWord = this.FORBIDDEN_WORDS.find(word => lowerName.includes(word));
+                
+                if (foundWord) {
+                    this.strikes++;
+                    this.saveGame();
+                    this.showBanModal(`Offensive content detected in empire name: "${foundWord}"`);
+                    this.applyBan();
+                    input.value = '';
+                    return;
+                }
+                
+                this.empireName = name;
+                input.value = '';
+                this.updateUI();
+                this.saveGame();
+            },
+
+            // Apply ban based on strikes
+            applyBan() {
+                if (this.strikes >= 5) {
+                    // Permanent ban
+                    this.permanentBan = true;
+                    this.showBanModal('PERMANENT BAN - 5 strikes reached');
+                } else {
+                    // Temporary ban (1 minute)
+                    this.banExpiry = Date.now() + 60000;
+                    this.showBanModal(`TEMPORARY BAN - Strike ${this.strikes}/5`);
+                }
+                
+                this.saveGame();
+                this.checkBanStatus();
+            },
+
+            // Check if player is banned
+            isBanned() {
+                if (this.permanentBan) return true;
+                
+                if (this.banExpiry && Date.now() < this.banExpiry) {
+                    return true;
+                }
+                
+                // Ban expired
+                if (this.banExpiry && Date.now() >= this.banExpiry) {
+                    this.banExpiry = null;
+                    this.saveGame();
+                }
+                
+                return false;
+            },
+
+            // Check ban status and update UI
+            checkBanStatus() {
+                const overlay = document.getElementById('banOverlay');
+                const kiwiButton = document.getElementById('kiwiButton');
+                
+                if (this.isBanned()) {
+                    overlay.classList.add('active');
+                    kiwiButton.classList.add('disabled');
+                    
+                    if (this.permanentBan) {
+                        document.getElementById('banReason').innerHTML = 
+                            '<strong>PERMANENT BAN</strong><br>You have reached 5 strikes.';
+                        document.getElementById('banTimer').textContent = '';
+                        document.getElementById('banDetails').innerHTML = 
+                            `<p>Strikes: ${this.strikes}/5</p>
+                             <p>Appeals Used: ${this.appealAttempts}/${this.maxAppealAttempts}</p>`;
+                    } else {
+                        const remaining = Math.ceil((this.banExpiry - Date.now()) / 1000);
+                        document.getElementById('banReason').innerHTML = 
+                            `<strong>TEMPORARY BAN</strong><br>Strike ${this.strikes}/5`;
+                        document.getElementById('banTimer').textContent = 
+                            `Time Remaining: ${remaining}s`;
+                        document.getElementById('banDetails').innerHTML = 
+                            `<p>You will be unbanned automatically when the timer expires.</p>`;
+                        
+                        // Update timer
+                        setTimeout(() => this.checkBanStatus(), 1000);
+                    }
+                } else {
+                    overlay.classList.remove('active');
+                    kiwiButton.classList.remove('disabled');
+                }
+            },
+
+            // Show ban modal
+            showBanModal(reason) {
+                this.playSound('error');
+                // Ban overlay handles the display
+            },
+
+            // Show appeal modal
+            showAppealModal() {
+                if (this.appealAttempts >= this.maxAppealAttempts) {
+                    this.showResultModal('Appeal Limit Reached', 
+                        'You have used all 5 appeal attempts. No more appeals are allowed.', 
+                        false);
+                    return;
+                }
+                
+                document.getElementById('appealModal').classList.add('active');
+                document.getElementById('appealsRemaining').textContent = 
+                    this.maxAppealAttempts - this.appealAttempts;
+                this.renderAppealHistory();
+            },
+
+            // Close appeal modal
+            closeAppealModal() {
+                document.getElementById('appealModal').classList.remove('active');
+            },
+
+            // Submit appeal with improved AI analysis
+            submitAppeal() {
+                if (this.appealAttempts >= this.maxAppealAttempts) {
+                    this.showResultModal('Appeal Limit Reached', 
+                        'You have used all 5 appeal attempts.', 
+                        false);
+                    return;
+                }
+                
+                const appealText = document.getElementById('appealText').value.trim();
+                
+                if (!appealText) {
+                    alert('Please write an appeal message.');
+                    return;
+                }
+                
+                if (appealText.length < 20) {
+                    alert('Your appeal is too short. Please write a more detailed explanation (minimum 20 characters).');
+                    return;
+                }
+                
+                this.appealAttempts++;
+                
+                // Process appeal with AI
+                const result = this.processAppealWithAI(appealText);
+                
+                // Save appeal
+                this.appeals.push({
+                    timestamp: Date.now(),
+                    message: appealText,
+                    result: result.accepted ? 'accepted' : 'rejected',
+                    reason: result.reason,
+                    analysis: result.analysis
+                });
+                
+                this.saveGame();
+                
+                // Show result
+                if (result.accepted) {
+                    this.handleAppealAccepted();
+                    this.showResultModal('Appeal Accepted! ✅', 
+                        `${result.reason}<br><br><div class="appeal-analysis"><strong>Analysis:</strong><br>${result.analysis}</div>`, 
+                        true);
+                    this.createConfetti();
+                } else {
+                    this.showResultModal('Appeal Rejected ❌', 
+                        `${result.reason}<br><br><div class="appeal-analysis"><strong>Analysis:</strong><br>${result.analysis}</div>`, 
+                        false);
+                }
+                
+                document.getElementById('appealText').value = '';
+                this.closeAppealModal();
+            },
+
+            // AI Appeal Processor with sincerity analysis
+            processAppealWithAI(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Count apologies and remorse indicators
+                const sorryCount = (lowerMessage.match(/sorry/g) || []).length;
+                const apologizeCount = (lowerMessage.match(/apologize|apology/g) || []).length;
+                const mistakeCount = (lowerMessage.match(/mistake|error|wrong/g) || []).length;
+                const wontCount = (lowerMessage.match(/won't|will not|never again/g) || []).length;
+                const pleaseCount = (lowerMessage.match(/please/g) || []).length;
+                const understandCount = (lowerMessage.match(/understand|learned|lesson/g) || []).length;
+                
+                // Calculate sincerity score
+                let sincerityScore = 0;
+                sincerityScore += sorryCount * 2;
+                sincerityScore += apologizeCount * 2;
+                sincerityScore += mistakeCount * 1.5;
+                sincerityScore += wontCount * 2;
+                sincerityScore += pleaseCount * 1;
+                sincerityScore += understandCount * 2;
+                
+                // Length bonus (shows effort)
+                const lengthBonus = Math.min(message.length / 50, 3);
+                sincerityScore += lengthBonus;
+                
+                // Check for specific phrases that show understanding
+                if (lowerMessage.includes('i understand') || lowerMessage.includes('i realize')) {
+                    sincerityScore += 3;
+                }
+                if (lowerMessage.includes('my fault') || lowerMessage.includes('my mistake')) {
+                    sincerityScore += 2;
+                }
+                if (lowerMessage.includes('i was wrong')) {
+                    sincerityScore += 2;
+                }
+                
+                // Analysis breakdown
+                const analysis = `
+                    Apology indicators: ${sorryCount + apologizeCount} occurrences<br>
+                    Remorse shown: ${mistakeCount + wontCount > 0 ? 'Yes' : 'No'}<br>
+                    Understanding demonstrated: ${understandCount > 0 ? 'Yes' : 'No'}<br>
+                    Message length: ${message.length} characters<br>
+                    Sincerity score: ${sincerityScore.toFixed(1)}/15.0
+                `;
+                
+                // Decision threshold: need score of 8 or higher
+                if (sincerityScore >= 8) {
+                    return {
+                        accepted: true,
+                        reason: 'Your appeal has been reviewed and accepted. Our AI system detected genuine remorse and understanding of the violation. Your ban has been lifted.',
+                        analysis: analysis
+                    };
+                }
+                
+                // Provide feedback on why it was rejected
+                let feedback = '';
+                if (sorryCount + apologizeCount < 2) {
+                    feedback += 'Your appeal lacks sufficient apologies. ';
+                }
+                if (message.length < 50) {
+                    feedback += 'Your appeal is too brief. ';
+                }
+                if (understandCount === 0) {
+                    feedback += 'You did not demonstrate understanding of why the violation occurred. ';
+                }
+                
+                return {
+                    accepted: false,
+                    reason: `Your appeal has been reviewed but does not meet our criteria for acceptance. ${feedback}You have ${this.maxAppealAttempts - this.appealAttempts} appeals remaining.`,
+                    analysis: analysis
+                };
+            },
+
+            // Handle accepted appeal
+            handleAppealAccepted() {
+                if (this.permanentBan) {
+                    // Remove one strike
+                    if (this.strikes > 0) {
+                        this.strikes--;
+                    }
+                    
+                    if (this.strikes < 5) {
+                        this.permanentBan = false;
+                    }
+                } else {
+                    // Lift temporary ban
+                    this.banExpiry = null;
+                }
+                
+                this.saveGame();
+                this.checkBanStatus();
+            },
+
+            // Render appeal history
+            renderAppealHistory() {
+                const container = document.getElementById('appealHistory');
+                
+                if (this.appeals.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #999;">No appeals yet</p>';
+                    return;
+                }
+                
+                container.innerHTML = '<h4>Appeal History:</h4>' + 
+                    this.appeals.map(a => `
+                        <div class="appeal-entry ${a.result}">
+                            <strong>${a.result.toUpperCase()}</strong><br>
+                            <small>${new Date(a.timestamp).toLocaleString()}</small><br>
+                            ${a.message.substring(0, 80)}${a.message.length > 80 ? '...' : ''}
+                        </div>
+                    `).join('');
+            },
+
+            // Show result modal
+            showResultModal(title, message, success) {
+                const modal = document.getElementById('resultModal');
+                const header = document.getElementById('resultHeader');
+                const body = document.getElementById('resultBody');
+                
+                header.textContent = title;
+                header.className = 'modal-header ' + (success ? 'success' : 'ban');
+                body.innerHTML = message;
+                
+                modal.classList.add('active');
+            },
+
+            // Close result modal
+            closeResultModal() {
+                document.getElementById('resultModal').classList.remove('active');
+            },
+
+            // Prestige system
+            prestige() {
+                if (this.coins < 1000000) {
+                    alert('You need at least 1,000,000 coins to prestige!');
+                    return;
+                }
+                
+                if (!confirm('Prestige will reset your progress but grant permanent bonuses. Continue?')) {
+                    return;
+                }
+                
+                // Calculate prestige points
+                const points = Math.floor(this.coins / 1000000);
+                this.prestigePoints += points;
+                this.prestigeMultiplier = 1 + (this.prestigePoints * 0.1);
+                
+                // Reset progress (except strikes and bans)
+                this.coins = 0;
+                this.clickPower = 1;
+                this.passiveIncome = 0;
+                this.totalClicks = 0;
+                this.upgrades.forEach(u => {
+                    u.level = 0;
+                    u.cost = u.baseCost;
+                });
+                
+                this.saveGame();
+                this.renderUpgrades();
+                this.updateUI();
+                
+                this.showResultModal('Prestige Complete! ✨', 
+                    `You gained ${points} prestige points! New multiplier: ${this.prestigeMultiplier.toFixed(1)}x`, 
+                    true);
+                this.createConfetti();
+            },
+
+            // Reset game
+            resetGame() {
+                if (!confirm('Reset all progress except strikes and bans?')) return;
+                
+                this.coins = 0;
+                this.clickPower = 1;
+                this.passiveIncome = 0;
+                this.totalClicks = 0;
+                this.empireName = "Unnamed Empire";
+                this.clickTimestamps = [];
+                this.prestigePoints = 0;
+                this.prestigeMultiplier = 1;
+                
+                this.upgrades.forEach(u => {
+                    u.level = 0;
+                    u.cost = u.baseCost;
+                });
+                
+                this.saveGame();
+                this.renderUpgrades();
+                this.updateUI();
+            },
+
+            // Render upgrades
+            renderUpgrades() {
+                const container = document.getElementById('upgradesList');
+                container.innerHTML = this.upgrades.map(u => {
+                    const canAfford = this.coins >= u.cost;
+                    const maxed = u.maxLevel && u.level >= u.maxLevel;
+                    
+                    return `
+                        <div class="upgrade-item">
+                            <div class="upgrade-info">
+                                <div class="upgrade-name">${u.name}</div>
+                                <div class="upgrade-desc">${u.desc}</div>
+                                <div class="upgrade-stats">
+                                    ${u.effect.type}: +${u.effect.value}
+                                    ${u.level > 0 ? `<span class="upgrade-level">Level ${u.level}</span>` : ''}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="upgrade-cost">🥝 ${this.formatNumber(u.cost)}</div>
+                                <button class="btn btn-primary" 
+                                        onclick="Game.buyUpgrade(${u.id})"
+                                        ${!canAfford || maxed || this.isBanned() ? 'disabled' : ''}>
+                                    ${maxed ? 'MAX' : 'Buy'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            // Update UI
+            updateUI() {
+                document.getElementById('empireName').textContent = this.empireName;
+                document.getElementById('coins').textContent = this.formatNumber(this.coins);
+                document.getElementById('perClick').textContent = this.formatNumber(this.clickPower * this.prestigeMultiplier);
+                document.getElementById('perSecond').textContent = this.formatNumber(this.passiveIncome * this.prestigeMultiplier);
+                document.getElementById('totalClicks').textContent = this.formatNumber(this.totalClicks);
+                document.getElementById('clickValue').textContent = this.formatNumber(this.clickPower * this.prestigeMultiplier);
+                document.getElementById('strikeCount').textContent = this.strikes;
+                document.getElementById('prestigePoints').textContent = this.prestigePoints;
+                document.getElementById('prestigeMultiplier').textContent = this.prestigeMultiplier.toFixed(1) + 'x';
+                
+                const strikeCounter = document.getElementById('strikeCounter');
+                if (this.strikes >= 4) {
+                    strikeCounter.classList.add('danger');
+                } else {
+                    strikeCounter.classList.remove('danger');
+                }
+            },
+
+            // Format large numbers
+            formatNumber(num) {
+                if (num < 1000) return Math.floor(num).toString();
+                if (num < 1000000) return (num / 1000).toFixed(1) + 'K';
+                if (num < 1000000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num < 1000000000000) return (num / 1000000000).toFixed(1) + 'B';
+                return (num / 1000000000000).toFixed(1) + 'T';
+            },
+
+            // Show particle effect
+            showParticle(text, isCrit = false) {
+                const button = document.getElementById('kiwiButton');
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.textContent = text;
+                particle.style.left = (button.offsetLeft + button.offsetWidth / 2) + 'px';
+                particle.style.top = (button.offsetTop + button.offsetHeight / 2) + 'px';
+                
+                if (isCrit) {
+                    particle.style.color = '#f5576c';
+                    particle.style.fontSize = '2em';
+                }
+                
+                document.querySelector('.clicker-section').appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1000);
+            },
+
+            // Animate kiwi button
+            animateKiwi() {
+                const button = document.getElementById('kiwiButton');
+                button.style.transform = 'scale(0.95)';
+                setTimeout(() => button.style.transform = '', 100);
+            },
+
+            // Show purchase animation
+            showPurchaseAnimation(name) {
+                this.showParticle(`✨ ${name}!`);
+            },
+
+            // Create confetti
+            createConfetti() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'confetti';
+                        confetti.style.left = Math.random() * window.innerWidth + 'px';
+                        confetti.style.top = '0px';
+                        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                        confetti.style.height = confetti.style.width;
+                        
+                        document.body.appendChild(confetti);
+                        
+                        setTimeout(() => confetti.remove(), 3000);
+                    }, i * 50);
+                }
+            },
+
+            // Play sound (Web Audio API)
+            playSound(type) {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    if (type === 'click') {
+                        oscillator.frequency.value = 800;
+                        gainNode.gain.value = 0.1;
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.05);
+                    } else if (type === 'purchase') {
+                        oscillator.frequency.value = 1200;
+                        gainNode.gain.value = 0.15;
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.1);
+                    } else if (type === 'error') {
+                        oscillator.frequency.value = 200;
+                        gainNode.gain.value = 0.2;
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                    }
+                } catch (e) {
+                    // Audio not supported
+                }
+            },
+
+            // Save game
+            saveGame() {
+                const saveData = {
+                    coins: this.coins,
+                    clickPower: this.clickPower,
+                    passiveIncome: this.passiveIncome,
+                    totalClicks: this.totalClicks,
+                    empireName: this.empireName,
+                    strikes: this.strikes,
+                    banExpiry: this.banExpiry,
+                    permanentBan: this.permanentBan,
+                    appealAttempts: this.appealAttempts,
+                    appeals: this.appeals,
+                    upgrades: this.upgrades.map(u => ({ id: u.id, level: u.level, cost: u.cost })),
+                    clickTimestamps: this.clickTimestamps.slice(-20),
+                    lastSave: Date.now(),
+                    prestigePoints: this.prestigePoints,
+                    prestigeMultiplier: this.prestigeMultiplier
+                };
+                
+                localStorage.setItem('kiwi_save', JSON.stringify(saveData));
+            },
+
+            // Load game
+            loadGame() {
+                const saved = localStorage.getItem('kiwi_save');
+                
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        
+                        this.coins = data.coins || 0;
+                        this.clickPower = data.clickPower || 1;
+                        this.passiveIncome = data.passiveIncome || 0;
+                        this.totalClicks = data.totalClicks || 0;
+                        this.empireName = data.empireName || "Unnamed Empire";
+                        this.strikes = data.strikes || 0;
+                        this.banExpiry = data.banExpiry || null;
+                        this.permanentBan = data.permanentBan || false;
+                        this.appealAttempts = data.appealAttempts || 0;
+                        this.appeals = data.appeals || [];
+                        this.clickTimestamps = data.clickTimestamps || [];
+                        this.prestigePoints = data.prestigePoints || 0;
+                        this.prestigeMultiplier = data.prestigeMultiplier || 1;
+                        
+                        // Load upgrade levels
+                        if (data.upgrades) {
+                            data.upgrades.forEach(saved => {
+                                const upgrade = this.upgrades.find(u => u.id === saved.id);
+                                if (upgrade) {
+                                    upgrade.level = saved.level;
+                                    upgrade.cost = saved.cost;
+                                }
+                            });
+                        }
+                        
+                        // Calculate offline earnings
+                        if (data.lastSave) {
+                            const offlineTime = (Date.now() - data.lastSave) / 1000;
+                            const offlineMultiplier = this.getOfflineMultiplier();
+                            const offlineEarnings = this.passiveIncome * offlineTime * offlineMultiplier;
+                            
+                            if (offlineEarnings > 0) {
+                                this.coins += offlineEarnings;
+                                setTimeout(() => {
+                                    this.showResultModal('Welcome Back!', 
+                                        `You earned ${this.formatNumber(offlineEarnings)} coins while offline!`, 
+                                        true);
+                                }, 1000);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Failed to load save:', e);
+                    }
+                }
+            },
+
+            // Get offline earnings multiplier
+            getOfflineMultiplier() {
+                let multiplier = 0;
+                this.upgrades.forEach(u => {
+                    if (u.effect.type === 'offline' && u.level > 0) {
+                        multiplier = Math.max(multiplier, u.effect.value);
+                    }
+                });
+                return multiplier;
+            },
+
+            // Account status property for console commands
+            Account: {
+                get Status() {
+                    if (Game.permanentBan) {
+                        return 'Permanently Banned';
+                    } else if (Game.banExpiry && Date.now() < Game.banExpiry) {
+                        return 'Temporarily Banned';
+                    } else {
+                        return 'Active';
+                    }
+                },
+                
+                set Status(value) {
+                    if (value === 'Unban') {
+                        Game.permanentBan = false;
+                        Game.banExpiry = null;
+                        Game.strikes = 0;
+                        Game.appealAttempts = 0;
+                        Game.saveGame();
+                        Game.checkBanStatus();
+                        console.log('✅ All bans removed. Strikes reset. Account status: Active');
+                    } else if (value === 'Ban') {
+                        Game.strikes = 5;
+                        Game.applyBan();
+                        console.log('❌ Permanent ban applied. Account status: Permanently Banned');
+                    } else {
+                        console.log('Invalid status. Use "Unban" or "Ban"');
+                    }
+                }
+            }
+        };
+
+        // Initialize game when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            Game.init();
+        });
+    </script>
+</body>
+</html>
